@@ -6,6 +6,7 @@ mod async_lifetime;
 mod arc;
 mod mutex;
 mod deadlock;
+mod atomic;
 
 use std::time::Instant;
 
@@ -20,8 +21,9 @@ async fn main() {
     // async_lifetime::run().await;
     // arc::run().await;
     // mutex::run().await;
+    // deadlock::run().await;
 
-    deadlock::run().await;
+    atomic::run();
 
     println!("Total time: {:?}", total_start.elapsed());
 }
