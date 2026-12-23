@@ -4,6 +4,7 @@ mod sequential_demo;
 mod spawn_demo;
 mod async_lifetime;
 mod arc;
+mod mutex;
 
 use std::time::Instant;
 
@@ -15,9 +16,10 @@ async fn main() {
     // sequential_demo::run().await;
     // join_demo::run().await;
     // spawn_demo::run().await;
-    //async_lifetime::run().await;
+    // async_lifetime::run().await;
+    // arc::run().await;
 
-    arc::run().await;
+    mutex::run().await;
 
     println!("Total time: {:?}", total_start.elapsed());
 }
