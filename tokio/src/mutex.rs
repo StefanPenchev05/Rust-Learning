@@ -92,8 +92,6 @@ async fn experiment_h() {
                     let mut guard = counter_x.lock().await;
                     *guard += 1;
                 }
-
-                tokio::task::yield_now().await;
             }
         });
 

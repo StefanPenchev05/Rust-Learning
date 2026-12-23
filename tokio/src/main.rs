@@ -5,6 +5,7 @@ mod spawn_demo;
 mod async_lifetime;
 mod arc;
 mod mutex;
+mod deadlock;
 
 use std::time::Instant;
 
@@ -18,8 +19,9 @@ async fn main() {
     // spawn_demo::run().await;
     // async_lifetime::run().await;
     // arc::run().await;
+    // mutex::run().await;
 
-    mutex::run().await;
+    deadlock::run().await;
 
     println!("Total time: {:?}", total_start.elapsed());
 }
