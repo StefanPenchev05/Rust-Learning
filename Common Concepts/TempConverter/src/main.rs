@@ -69,3 +69,8 @@ where
         }
     }
 }
+
+
+fn get_integer_without_template(print_string: &str, validation_func: impl Fn(i32) -> bool) -> usize {
+
+}
