@@ -1,8 +1,10 @@
-use std::{ io::{ self }, net::{ SocketAddr } };
+use std::{ io::{ self }, net::SocketAddr };
 
-use tokio::net::{ TcpListener, TcpStream };
+use tokio::{ io::BufReader, net::{ TcpListener, TcpStream } };
 use tokio::io::{ AsyncReadExt, AsyncWriteExt };
 use tokio::time::{ sleep, Duration };
+
+use crate::http::{ HttpRequest, HttpResponse, Request };
 
 pub struct ServerConfig {
     addr: SocketAddr,
@@ -41,22 +43,24 @@ impl TcpServer for ServerConfig {
 async fn handle_client(mut stream: TcpStream, address: SocketAddr) -> io::Result<()> {
     println!("We have a new client with address: {address}");
 
-    let mut buffer = [0u8; 1024];
-    let bytes_read = stream.read(&mut buffer).await?;
+    let mut reader = BufReader::new(stream);
+    let request = HttpRequest::read_from(&mut reader).await?;
 
-    if bytes_read == 0 {
-        return Err(
-            io::Error::new(io::ErrorKind::UnexpectedEof, "client closed before sending data")
-        );
-    }
-
-    let message = String::from_utf8_lossy(&buffer[..bytes_read]);
+    let (status, reason, body) = match request.path() {
+        "/" => (200, "OK", "Hello from RoomSense!"),
+        _ => (404, "Not Found", "Page not found"),
+    };
 
     sleep(Duration::from_secs(5)).await;
 
-    println!("Received: {}", message);
+    let response = HttpResponse::builder()
+        .status(status, reason)
+        .header("Content-Type", "text/plain; charset=utf-8")
+        .body(body)
+        .build();
 
-    stream.write_all(b"Hello from RoomSense. Have a nice day!").await?;
+
+    response.write_to(reader.get_mut()).await?;
 
     println!("The client with address: {address} has disconnected!");
 
